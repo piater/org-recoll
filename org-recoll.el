@@ -197,12 +197,6 @@ call pdf-occur for a pdf.  isearch can be a bit slow with pdfs
 due to rendering speed.  PDF-OCCUR provides a speedy alternative.
 Falls back gracefully to a modified doc-view-search if in
 doc-view (where isearch doesn't work."
-  (interactive)
-  ;;For some reason at the stage in the org hook where this is called,
-  ;;the opened file document is the "selected window" but is not the
-  ;;"current buffer."  This lead to weird results attempting to start
-  ;;searches, and this line fixes it.
-  (switch-to-buffer (window-buffer (selected-window)))
   ;;Retrieve the filename from the buffer title.
   (setq org-recoll-filename (prin1-to-string (window-buffer (selected-window))))
   (setq org-recoll-filename (replace-regexp-in-string ">" "" org-recoll-filename))
@@ -303,7 +297,18 @@ If PAGING is t this indicates that the function is being called to page through 
   ;;Prevent editing
   (read-only-mode)
   ;;Add post-processing/file-search hook
-  (add-hook 'org-follow-link-hook (lambda () (org-recoll-post-open-actions (org-recoll-reformat-for-file-search squery))) nil t))
+  (add-hook 'org-open-at-point-functions #'org-recoll-open-at-point nil t))
+
+
+(defun org-recoll-open-at-point (&optional arg)
+  "Run `org-open-at-point' followed by auto file search."
+  (interactive "P")
+  (let ((org-open-at-point-functions nil))
+    (org-open-at-point arg))
+  (org-recoll-post-open-actions
+   (org-recoll-reformat-for-file-search org-recoll-search-query))
+  t)
+
 
 ;;
 ;; User-Facing Functions
