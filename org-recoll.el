@@ -25,6 +25,12 @@
 
 ;; Public Variables
 
+(defcustom org-recoll-abstract-separator "\n"
+  "Extra text inserted around result abstracts.
+Set to the empty string to eliminate blank lines."
+  :group 'org-recoll
+  :type 'string)
+
 (defcustom org-recoll-results-num 10
   "This is the number of results to be displayed per page.
 High numbers will reduce responsiveness.  It's set to 10 by
@@ -256,8 +262,8 @@ doc-view (where isearch doesn't work."
   (org-recoll-regexp-replace-in-buffer "message\\/rfc822" "* e-mail")
   (org-recoll-regexp-replace-in-buffer "image\\/" "* ")
   (org-recoll-regexp-replace-in-buffer "application\\/" "* ")
-  (org-recoll-regexp-replace-in-buffer "\\/ABSTRACT" "")
-  (org-recoll-regexp-replace-in-buffer "ABSTRACT" "")
+  (org-recoll-regexp-replace-in-buffer "\n\\(\\/\\)?ABSTRACT"
+				       org-recoll-abstract-separator)
   (org-recoll-regexp-replace-in-buffer "\\/\\([^\\/]*\\)-link" "/\\1][\\1]]")
   ;; Justify results
   (goto-char (point-min))
