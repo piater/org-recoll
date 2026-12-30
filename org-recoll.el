@@ -119,7 +119,6 @@ deleting/editing parts of your research library."
 \\[delete-window] - Exit.
 \n
 \\{org-recoll-mode-map}"
-  nil ; default value
   :lighter " org-recoll" ; modeline notice
   :keymap org-recoll-mode-map ; key bindings
   :group 'org-recoll)
