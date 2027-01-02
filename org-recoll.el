@@ -5,6 +5,7 @@
 ;;; Code:
 
 (require 'org)
+(require 'ol)
 (require 'dired)
 (require 'doc-view)
 
@@ -247,23 +248,33 @@ doc-view (where isearch doesn't work."
   "Non-interactively replace all occurrences of FROM with TO."
   (goto-char (point-min))
   (while (re-search-forward from nil t)
-    (replace-match to))
-  )
+    (replace-match to)))
+
+
+(defun org-recoll-create-links ()
+  "Turn recoll result file into org link."
+  (goto-char (point-min))
+  (while (re-search-forward "\\[\\(file://.*?\\)/\\([^/]+?\\)\\]\t\\[.*" nil t)
+    (replace-match (concat "[[" (org-link-escape (match-string 1))
+			   "/"  (org-link-escape (match-string 2))
+			   "][" (match-string 2) "]]")
+		   t t)))
 
 
 (defun org-recoll-format-results ()
   "Format recoll results in buffer."
   ;; Format results in org format and tidy up
-  (org-recoll-regexp-replace-in-buffer "\\[\\(.*\\)" "[[\\1")
-  (org-recoll-regexp-replace-in-buffer "\\]\\(.*\\)" "-link")
-  (org-recoll-regexp-replace-in-buffer "text\\/" "* ")
-  (org-recoll-regexp-replace-in-buffer "inode\\/" "* ")
-  (org-recoll-regexp-replace-in-buffer "message\\/rfc822" "* e-mail")
-  (org-recoll-regexp-replace-in-buffer "image\\/" "* ")
-  (org-recoll-regexp-replace-in-buffer "application\\/" "* ")
-  (org-recoll-regexp-replace-in-buffer "\n\\(\\/\\)?ABSTRACT"
+  (org-recoll-regexp-replace-in-buffer "^text/" "* ")
+  (org-recoll-regexp-replace-in-buffer "^inode/" "* ")
+  (org-recoll-regexp-replace-in-buffer "^message/rfc822" "* e-mail")
+  (org-recoll-regexp-replace-in-buffer "^message/external-body"
+				       "* e-mail detachment")
+  (org-recoll-regexp-replace-in-buffer "^image/" "* ")
+  (org-recoll-regexp-replace-in-buffer "^application/vnd[^\t]+\\." "* ")
+  (org-recoll-regexp-replace-in-buffer "^application/" "* ")
+  (org-recoll-regexp-replace-in-buffer "\n\\(/\\)?ABSTRACT"
 				       org-recoll-abstract-separator)
-  (org-recoll-regexp-replace-in-buffer "\\/\\([^\\/]*\\)-link" "/\\1][\\1]]")
+  (org-recoll-create-links)
   ;; Justify results
   (goto-char (point-min))
   (org-recoll-fill-region-paragraphs)
